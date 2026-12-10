@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Big+Shoulders+Display:wght@700;800;900&family=Gluten:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--acc:#6d1a2a;--acc2:#b8384f;--deep:#4a0f1b;--cream:#fbf6ee;--wall:#ebe6dd;--ink:#111010;--soft:#f3e6e4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1080px;overflow:hidden;background:var(--acc)}
+#stage{position:relative;width:1080px;height:1080px;overflow:hidden;font-family:Archivo,sans-serif;color:var(--ink)}
+.scene{position:absolute;inset:0;opacity:0}
+.el{position:absolute;opacity:0;will-change:transform,opacity}
+.bord{background:var(--acc);color:var(--cream)}
+.cream{background:var(--cream)}
+.h{font-family:"Big Shoulders Display",sans-serif;font-weight:900;text-transform:uppercase;line-height:.92;letter-spacing:.5px}
+.fun{font-family:Gluten,cursive;font-weight:700;color:var(--acc2)}
+.c{left:0;right:0;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:18px;background:#fff;border:3px solid var(--ink);border-radius:999px;padding:22px 36px;font-size:38px;font-weight:700;box-shadow:8px 8px 0 var(--ink)}
+.dot{width:26px;height:26px;border-radius:50%;background:var(--acc)}
+.phone{left:290px;top:300px;width:500px;height:700px;background:#fff;border:4px solid var(--ink);border-radius:46px;box-shadow:14px 14px 0 var(--acc);overflow:hidden}
+.tile{position:absolute;width:200px;height:200px;border-radius:20px;overflow:hidden}
+.bubble{max-width:620px;padding:26px 34px;border-radius:30px;font-size:40px;font-weight:600;border:3px solid var(--ink)}
+.bar{position:absolute;left:120px;height:96px;border-radius:16px;display:flex;align-items:center;padding:0 30px;font-weight:800;font-size:40px;white-space:nowrap;overflow:hidden}
+.card{background:var(--cream);color:var(--ink);border-radius:30px;padding:30px 38px;width:420px;border:4px solid var(--ink);box-shadow:10px 10px 0 var(--deep)}
+.blob{position:absolute;border-radius:50%}
+</style></head><body>
+<div id="stage">
+
+<!-- 1. Intro -->
+<div class="scene bord" data-s="0,3.4">
+  <div class="blob el" data-t="0,3.4,float" style="width:340px;height:340px;left:-90px;top:-80px;background:var(--acc2);opacity:.35"></div>
+  <div class="blob el" data-t="0.2,3.4,float2" style="width:260px;height:260px;right:-70px;bottom:-40px;background:var(--deep)"></div>
+  <img class="el" data-t="0.15,3.4,pop" src="logo.svg" style="left:190px;top:330px;width:700px">
+  <div class="el c" data-t="1.0,3.4,up" style="top:660px;font-size:52px;font-weight:700">La boutique des <span class="fun" style="color:#fff">artistes émergents</span></div>
+  <div class="el c" data-t="1.6,3.4,up" style="top:760px;font-size:34px;opacity:.85">Pièces uniques · petites séries · sur-mesure</div>
+</div>
+
+<!-- 2. Tu crées -->
+<div class="scene cream" data-s="3.4,7.4">
+  <div class="el h c" data-t="3.6,7.4,up" style="top:150px;font-size:150px">Tu crées.</div>
+  <div class="el h c" data-t="4.1,7.4,up" style="top:310px;font-size:96px;color:var(--acc)">On s'occupe du reste.</div>
+  <div class="el c" data-t="4.8,7.4,left" style="top:520px"><span class="pill"><span class="dot"></span>Ta boutique en ligne</span></div>
+  <div class="el c" data-t="5.2,7.4,left" style="top:660px"><span class="pill"><span class="dot"></span>Le paiement sécurisé</span></div>
+  <div class="el c" data-t="5.6,7.4,left" style="top:800px"><span class="pill"><span class="dot"></span>Les échanges avec tes acheteurs</span></div>
+</div>
+
+<!-- 3. Boutique sans site -->
+<div class="scene" data-s="7.4,11.6" style="background:var(--wall)">
+  <div class="el h c" data-t="7.6,11.6,up" style="top:70px;font-size:92px">Ta boutique,</div>
+  <div class="el h c" data-t="7.9,11.6,up" style="top:160px;font-size:92px;color:var(--acc)">sans créer de site</div>
+  <div class="el phone" data-t="8.2,11.6,rise">
+    <div style="height:110px;background:var(--acc);color:var(--cream);display:flex;align-items:center;gap:20px;padding:0 34px">
+      <div style="width:62px;height:62px;border-radius:50%;background:var(--cream)"></div>
+      <div><div style="font-weight:800;font-size:32px">@ton.atelier</div><div style="font-size:22px;opacity:.85">Céramiste · Lyon</div></div>
+    </div>
+    <div class="tile el" data-t="8.7,11.6,pop" style="left:34px;top:140px;background:#e9c9a8">
+      <svg viewBox="0 0 200 200" width="200" height="200"><path d="M75 40h50v18c22 14 30 40 22 70-6 24-24 40-47 40s-41-16-47-40c-8-30 0-56 22-70z" fill="#6d1a2a"/><path d="M75 40h50" stroke="#4a0f1b" stroke-width="8"/></svg></div>
+    <div class="tile el" data-t="8.9,11.6,pop" style="left:262px;top:140px;background:#cfd8cf">
+      <svg viewBox="0 0 200 200" width="200" height="200"><circle cx="100" cy="112" r="46" fill="none" stroke="#b8862a" stroke-width="14"/><circle cx="100" cy="60" r="18" fill="#2f6b8a"/></svg></div>
+    <div class="tile el" data-t="9.1,11.6,pop" style="left:34px;top:368px;background:#f3e6e4">
+      <svg viewBox="0 0 200 200" width="200" height="200"><rect x="40" y="38" width="120" height="124" fill="#fff" stroke="#111" stroke-width="6"/><circle cx="85" cy="88" r="22" fill="#b8384f"/><path d="M48 150l42-40 26 24 18-16 22 32z" fill="#2f6b8a"/></svg></div>
+    <div class="tile el" data-t="9.3,11.6,pop" style="left:262px;top:368px;background:#d9cbe6">
+      <svg viewBox="0 0 200 200" width="200" height="200"><path d="M70 80c0-30 60-30 60 0" fill="none" stroke="#4a0f1b" stroke-width="10"/><rect x="45" y="78" width="110" height="88" rx="16" fill="#8a5a3c"/></svg></div>
+    <div class="el" data-t="10.0,11.6,stamp" style="left:300px;top:390px;background:#1f7a4d;color:#fff;font-weight:900;font-size:30px;padding:10px 22px;border-radius:12px;white-space:nowrap">VENDU ✓</div>
+    <div style="position:absolute;left:34px;right:34px;bottom:34px;height:64px;border-radius:16px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:28px">Paiement sécurisé</div>
+  </div>
+</div>
+
+<!-- 4. Sur-mesure -->
+<div class="scene cream" data-s="11.6,15.8">
+  <div class="el h c" data-t="11.8,15.8,up" style="top:90px;font-size:92px">Le sur-mesure,</div>
+  <div class="el h c" data-t="12.1,15.8,up" style="top:180px;font-size:92px;color:var(--acc)">payé sur le site</div>
+  <div class="el bubble" data-t="12.6,15.8,left" style="left:110px;top:380px;background:#fff">« Un vase bleu de 30 cm, c'est possible ? »</div>
+  <div class="el bubble" data-t="13.4,15.8,right" style="right:110px;top:560px;background:var(--acc);color:var(--cream);border-color:var(--acc)">Devis envoyé : 120 €</div>
+  <div class="el" data-t="14.2,15.8,stamp" style="left:330px;top:760px;width:420px;text-align:center;background:#1f7a4d;color:#fff;font-weight:900;font-size:46px;padding:22px;border-radius:22px">Devis payé ✓</div>
+</div>
+
+<!-- 5. Tu gardes -->
+<div class="scene" data-s="15.8,20.2" style="background:var(--wall)">
+  <div class="el h c" data-t="16.0,20.2,up" style="top:110px;font-size:100px">Tu gardes</div>
+  <div class="el h c" data-t="16.3,20.2,pop" style="top:220px;font-size:220px;color:var(--acc)"><span id="pct">85</span> à 90 %</div>
+  <div class="el c" data-t="16.6,20.2,up" style="top:440px;font-size:40px;font-weight:600">de chaque vente</div>
+  <div class="el" data-t="17.0,20.2,fade" style="left:120px;top:590px;font-size:30px;font-weight:700">Ce que l'artiste garde sur une vente</div>
+  <div class="bar el" data-t="17.2,20.2,grow" data-w="840" style="top:650px;background:var(--acc);color:var(--cream)">ATYPIIK · 85 à 90 %</div>
+  <div class="bar el" data-t="17.6,20.2,grow" data-w="620" style="top:780px;background:#bdb6ac;color:var(--ink)">Galeries en ligne · 50 à 60 %</div>
+  <div class="el" data-t="18.2,20.2,fade" style="left:120px;top:920px;font-size:26px;color:#4b4746">Commission ATYPIIK : 15 % (Atelier) ou 10 % (Atelier Pro). Aucun frais pour l'acheteur.</div>
+  <div class="el c promo" data-t="18.6,20.2,pop" style="left:330px;right:330px;top:500px;background:#1f7a4d;color:#fff;font-weight:900;font-size:32px;padding:10px 20px;border-radius:16px">Ta 1<sup>re</sup> vente : 0 %</div>
+</div>
+
+<!-- 6. Offres + CTA -->
+<div class="scene bord" data-s="20.2,26">
+  <div class="blob el" data-t="20.2,26,float" style="width:300px;height:300px;right:-80px;top:-90px;background:var(--acc2);opacity:.35"></div>
+  <div class="el h c" data-t="20.4,26,up" style="top:80px;font-size:90px">Deux offres simples</div>
+  <div class="el card" data-t="20.8,26,rise" style="left:90px;top:200px">
+    <div class="h" style="font-size:50px">Atelier</div>
+    <div style="font-size:58px;font-weight:900;margin:6px 0 10px">0 €<span style="font-size:26px;font-weight:600"> / mois</span></div>
+    <div style="font-size:28px;line-height:1.35">15 % par vente<br>Jusqu'à 10 œuvres<br>Sans engagement</div>
+  </div>
+  <div class="el card" data-t="21.2,26,rise" style="left:570px;top:200px;background:#fff">
+    <div class="h" style="font-size:50px;color:var(--acc)">Atelier Pro</div>
+    <div style="font-size:58px;font-weight:900;margin:6px 0 10px;white-space:nowrap">12,90 €<span style="font-size:24px;font-weight:600"> HT/mois</span></div>
+    <div style="font-size:28px;line-height:1.35">10 % par vente<br>Œuvres illimitées<br>Priorité aux drops</div>
+  </div>
+  <div class="el c promo" data-t="21.8,26,pop" style="left:90px;right:90px;top:590px;white-space:nowrap;background:var(--cream);color:var(--acc);border-radius:20px;padding:18px 10px;font-size:27px;font-weight:900;box-shadow:8px 8px 0 var(--deep)">OFFRE DE LANCEMENT · ta 1<sup>re</sup> vente sans commission</div>
+  <div class="el c" data-t="22.2,26,up" style="top:725px;font-size:56px;font-weight:800">On en parle <span class="fun" style="color:#fff">15 minutes</span> en visio ?</div>
+  <div class="el c" data-t="22.7,26,up" style="top:818px;font-size:40px;font-weight:600;opacity:.9">contact@atypiik.fr</div>
+  <img class="el" data-t="23.0,26,fade" src="logo.svg" style="left:410px;top:920px;width:260px">
+</div>
+</div>
+<script>
+const D=26;
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const eo=x=>1-Math.pow(1-x,3);
+const back=x=>{const c=1.7;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const scenes=[...document.querySelectorAll('.scene')].map(e=>{const [a,b]=e.dataset.s.split(',').map(Number);return{e,a,b}});
+if(!/promo/.test(location.hash))document.querySelectorAll('.promo').forEach(e=>e.remove());
+const els=[...document.querySelectorAll('[data-t]')].map(e=>{const [a,b,fx]=e.dataset.t.split(',');return{e,a:+a,b:+b,fx,base:e.style.opacity||1,w:+e.dataset.w||0}});
+const pct=document.getElementById('pct');
+window.render=t=>{
+  t=((t%D)+D)%D;
+  for(const s of scenes){const fi=0.35;let o=0;if(t>=s.a-0.001&&t<s.b){o=s.a===0?1:clamp((t-s.a)/fi);}
+    if(t>=s.b-fi&&t<s.b)o=Math.min(o,1);s.e.style.opacity=o;s.e.style.zIndex=o>0?(t<s.a+fi?2:1):0;}
+  for(const x of els){const p=clamp((t-x.a)/0.6),e=eo(p);let tr='',op=e*x.base;
+    switch(x.fx){
+      case'up':tr=`translateY(${(1-e)*60}px)`;break;
+      case'left':tr=`translateX(${(1-e)*-120}px)`;break;
+      case'right':tr=`translateX(${(1-e)*120}px)`;break;
+      case'rise':tr=`translateY(${(1-e)*140}px)`;break;
+      case'pop':{const q=clamp((t-x.a)/0.55);tr=`scale(${0.6+0.4*back(q)})`;op=clamp(q*2)*x.base;break}
+      case'stamp':{const q=clamp((t-x.a)/0.4);tr=`rotate(-8deg) scale(${2.2-1.2*eo(q)})`;op=clamp(q*3);break}
+      case'grow':{x.e.style.width=(x.w*e)+'px';break}
+      case'float':tr=`translate(${Math.sin(t*0.9)*24}px,${Math.cos(t*0.7)*20}px)`;op=x.base;break;
+      case'float2':tr=`translate(${Math.cos(t*0.8)*22}px,${Math.sin(t*1.1)*18}px)`;op=x.base;break;
+    }
+    x.e.style.opacity=op;x.e.style.transform=tr;}
+  const q=clamp((t-16.3)/1.4);pct.textContent=Math.round(eo(q)*85);
+};
+if(!/promo/.test(location.hash))document.querySelectorAll('.promo').forEach(e=>e.remove());
+window.ready=document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.complete?1:new Promise(r=>i.onload=r))));
+if(!/capture/.test(location.hash)){let s=performance.now();(function loop(){render((performance.now()-s)/1000);requestAnimationFrame(loop)})()}
+</script>
+</body></html>
