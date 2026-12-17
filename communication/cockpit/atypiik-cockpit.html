@@ -305,6 +305,9 @@ table{font-size:13px}th,td{padding:6px 4px}
 .tri .ch button.on,.tri .ch button:hover{background:var(--pc);color:#fff}.tri .ch button.on small,.tri .ch button:hover small{color:#fff}
 .tri .tnav{display:flex;justify-content:space-between;gap:8px;align-items:center}
 @media (max-width:560px){.tri .ch{grid-template-columns:repeat(2,1fr)}.tri h2{font-size:28px}}
+.plan{border:1.5px solid var(--acc);border-radius:14px;padding:16px;margin:0 0 16px;background:var(--bg)}
+.pdays{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;max-height:340px;overflow:auto}
+.pday{display:flex;flex-direction:column;gap:2px;background:var(--wall);border-radius:10px;padding:10px}
 </style>
 
 <div class="app">
@@ -353,7 +356,7 @@ const ESSENTIALS=[["Instagram","https://www.instagram.com/","Réseaux"],["TikTok
 const COLS=["contacts","posts","shoots","tasks","links","runs"];
 const S={};COLS.forEach(c=>S[c]=[]);
 let db=null,mode="loading",sample=null,toolsOK=false,aiState="loading";
-const UI={route:"aujourdhui",crmView:"pipeline",crmKind:"",crmCat:"",crmSite:"",crmSort:"nom",crmQ:"",crmBig:false,crmPref:"",month:today().slice(0,7),net:"",todoF:"ouvertes",editLinks:false};
+const UI={route:"aujourdhui",crmView:"pipeline",crmKind:"",crmCat:"",crmSite:"",crmSort:"nom",crmQ:"",crmBig:false,crmPref:"",planOpen:false,planStart:"2027-01-05",planPer:8,month:today().slice(0,7),net:"",todoF:"ouvertes",editLinks:false};
 try{const p=JSON.parse(localStorage.getItem("cockpit-ui")||"{}");if(p.crmView)UI.crmView=p.crmView;if(p.todoF)UI.todoF=p.todoF;if(p.crmBig)UI.crmBig=true}catch(e){}
 const saveUI=()=>{try{localStorage.setItem("cockpit-ui",JSON.stringify({crmView:UI.crmView,todoF:UI.todoF,crmBig:UI.crmBig}))}catch(e){}};
 
@@ -573,6 +576,33 @@ const soc=c=>{const v=String(c.insta||"").trim();if(!v)return null;if(okUrl(v))r
 const ownSite=c=>{const u=okUrl(c.site);return u&&!/(instagram|tiktok|linktr\.ee|facebook|vinted|etsy)\./i.test(u)?u:""};
 const extA=(u,t,cls="ext")=>u?`<a class="${cls}" data-a="ext" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`:"";
 
+
+function planQueue(){
+ const ok=c=>(c.stage||STAGES[0])===STAGES[0]&&!c.nextDate;
+ const by=k=>S.contacts.filter(c=>c.pref===k&&ok(c)).sort((a,b)=>(Number(b.followers)||0)-(Number(a.followers)||0));
+ return{first:[...by("coeur"),...by("oui")],later:by("plus-tard")};
+}
+function workDays(start,n,per){const out=[];let d=start;while(out.length<n){const w=parse(d).getDay();if(w!==0&&w!==6)for(let i=0;i<per&&out.length<n;i++)out.push(d);d=addDays(d,1)}return out}
+function planCompute(){const q=planQueue(),per=Math.max(1,Math.min(30,+UI.planPer||8)),st=parse(UI.planStart)?UI.planStart:"2027-01-05";
+ const d1=workDays(st,q.first.length,per);const lastFirst=d1.length?d1[d1.length-1]:st;
+ const st2=addDays(lastFirst>addDays(st,13)?lastFirst:addDays(st,13),q.first.length?1:0);
+ const d2=workDays(st2,q.later.length,per);
+ return[...q.first.map((c,i)=>({c,d:d1[i]})),...q.later.map((c,i)=>({c,d:d2[i]}))];
+}
+const msgType=c=>/^[^\s@]+@[^\s@]+$/.test(String(c.email||"").trim())?"e-mail":"DM Instagram";
+function planHtml(){const P=planCompute(),days=[...new Set(P.map(x=>x.d))];
+ const nC=S.contacts.filter(c=>c.pref==="coeur").length,nO=S.contacts.filter(c=>c.pref==="oui").length,nL=S.contacts.filter(c=>c.pref==="plus-tard").length;
+ let h=`<div class="plan"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0 0 4px">Planifier les premiers messages</h3><p class="small muted" style="margin:0">Les ♥ Coup de cœur passent en premier, puis les ✓ Oui. Les ⏳ Deuxième temps commencent environ 2 semaines plus tard. Pas d’envoi le week-end. Seuls les contacts « À contacter » sans prochaine action sont planifiés : rien n’est envoyé, ça crée juste des rappels.</p></div><button class="btn s g" data-a="plan-close">Fermer</button></div>
+ <div class="row" style="margin:12px 0"><label class="f" style="max-width:200px"><span>Premier jour d’envoi</span><input type="date" id="plan-start" value="${esc(UI.planStart)}"></label><label class="f" style="max-width:200px"><span>Messages par jour (max)</span><input type="number" id="plan-per" min="1" max="30" value="${esc(String(UI.planPer))}"></label></div>`;
+ if(!P.length)return h+`<p class="small" style="margin:0">Rien à planifier pour l’instant : range d’abord des contacts en ♥ Coup de cœur, ✓ Oui ou ⏳ Deuxième temps avec le mode tri (actuellement ${nC} ♥ · ${nO} ✓ · ${nL} ⏳ ; ceux qui ont déjà une prochaine action ne sont pas replanifiés).</p></div>`;
+ h+=`<div class="pdays">${days.map(d=>{const xs=P.filter(x=>x.d===d);return`<div class="pday"><b>${esc(parse(d).toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"}))}</b><span class="small muted">${xs.length} message${xs.length>1?"s":""}</span>${xs.map(x=>`<span class="small">${prefOf(x.c)?prefOf(x.c)[2]:""} ${esc(x.c.name)} <span class="muted">· ${msgType(x.c)}</span></span>`).join("")}</div>`}).join("")}</div>
+ <div class="row" style="margin-top:12px;justify-content:flex-end"><span class="small muted">${P.length} contact${P.length>1?"s":""} sur ${days.length} jour${days.length>1?"s":""}</span><button class="btn p" data-a="plan-apply">Créer les ${P.length} rappels</button></div></div>`;
+ return h;
+}
+async function planApply(){const P=planCompute();if(!P.length)return;let n=0;
+ for(const x of P){const t="Envoyer le premier message ("+msgType(x.c)+")";try{await store.upd("contacts",x.c.id,{nextText:t,nextDate:x.d,history:[...(x.c.history||[]),{d:today(),t:"Premier message planifié pour le "+fD(x.d)}]});n++}catch(e){}}
+ UI.planOpen=false;render();toast(n+" rappels créés : ils apparaîtront dans « Aujourd’hui » le jour prévu");
+}
 let TRI=null;
 function triStart(){const t=today(),q=UI.crmQ.toLowerCase();
  let list=S.contacts.filter(c=>(!UI.crmKind||c.kind===UI.crmKind)&&(!UI.crmCat||c.cat===UI.crmCat)&&(!UI.crmSite||(UI.crmSite==="oui")===!!ownSite(c))&&(!q||[c.name,c.city,c.insta,c.email,c.cat,c.tags,c.notes].join(" ").toLowerCase().includes(q)));
@@ -602,7 +632,7 @@ function vCrm(){
   const cnt=k=>S.contacts.filter(c=>c.kind===k).length;
   let h=`<div class="head"><div><h1>CRM</h1><p class="sub">${S.contacts.length} contacts · ${dueContacts(t).length} relances dues aujourd'hui ou en retard</p></div><div class="row"><button class="btn g bigbtn" data-a="crm-big" title="${UI.crmBig?"Revenir à l’affichage normal (Échap)":"Afficher le CRM en plein écran"}">${UI.crmBig?"⤡ Réduire":"⤢ Grand écran"}</button><button class="btn g" data-a="run-ctx" data-ag="jules" data-p="0">Jules : qui relancer ?</button><button class="btn p" data-a="new" data-t="contact">+ Contact</button></div></div>`;
   h+=`<div class="toolbar"><input type="text" id="crm-q" placeholder="Rechercher…" value="${esc(UI.crmQ)}"><button class="chip ${!UI.crmKind?"on":""}" data-a="crm-kind" data-k="">Tous ${S.contacts.length}</button>${KINDS.map(k=>`<button class="chip ${UI.crmKind===k?"on":""}" data-a="crm-kind" data-k="${k}">${k} ${cnt(k)}</button>`).join("")}<select id="crm-cat" aria-label="Catégorie" style="width:auto"><option value="">Toutes catégories</option>${CATS.filter(Boolean).map(k=>{const n=S.contacts.filter(c=>c.cat===k).length;return n?`<option value="${esc(k)}" ${UI.crmCat===k?"selected":""}>${esc(k)} (${n})</option>`:""}).join("")}</select>${(()=>{const n=S.contacts.filter(c=>ownSite(c)).length;return`<button class="chip ${!UI.crmSite?"on":""}" data-a="crm-site" data-k="">Site : tous</button><button class="chip ${UI.crmSite==="non"?"on":""}" data-a="crm-site" data-k="non">Sans site ${S.contacts.length-n}</button><button class="chip ${UI.crmSite==="oui"?"on":""}" data-a="crm-site" data-k="oui">Avec site ${n}</button>`})()}<span style="flex:1"></span><span class="cnt">${list.length} affiché${list.length>1?"s":""}</span><button class="chip ${UI.crmView==="pipeline"?"on":""}" data-a="crm-view" data-k="pipeline">Pipeline</button><button class="chip ${UI.crmView==="liste"?"on":""}" data-a="crm-view" data-k="liste">Liste</button></div>`;
-  {const nt=S.contacts.filter(c=>!prefOf(c)).length;h+=`<div class="toolbar prefbar"><b class="small" style="margin-right:2px">Mon tri</b><button class="chip ${!UI.crmPref?"on":""}" data-a="crm-pref" data-k="">Tous</button><button class="chip ${UI.crmPref==="none"?"on":""}" data-a="crm-pref" data-k="none">Pas encore trié ${nt}</button>${PREFS.map(p=>{const n=S.contacts.filter(c=>c.pref===p[0]).length;return`<button class="chip pfc ${UI.crmPref===p[0]?"on":""}" style="--pc:${p[3]}" data-a="crm-pref" data-k="${p[0]}">${p[2]} ${esc(p[1])} ${n}</button>`}).join("")}<span style="flex:1"></span><button class="btn s p" data-a="tri-start" title="Passe les contacts un par un et range-les en un clic">▶ Mode tri${nt?` (${nt} à trier)`:""}</button></div>`}
+  {const nt=S.contacts.filter(c=>!prefOf(c)).length;h+=`<div class="toolbar prefbar"><b class="small" style="margin-right:2px">Mon tri</b><button class="chip ${!UI.crmPref?"on":""}" data-a="crm-pref" data-k="">Tous</button><button class="chip ${UI.crmPref==="none"?"on":""}" data-a="crm-pref" data-k="none">Pas encore trié ${nt}</button>${PREFS.map(p=>{const n=S.contacts.filter(c=>c.pref===p[0]).length;return`<button class="chip pfc ${UI.crmPref===p[0]?"on":""}" style="--pc:${p[3]}" data-a="crm-pref" data-k="${p[0]}">${p[2]} ${esc(p[1])} ${n}</button>`}).join("")}<span style="flex:1"></span><button class="btn s g" data-a="plan-open" title="Prévoir les premiers messages à partir d’une date">📅 Planifier les envois</button><button class="btn s p" data-a="tri-start" title="Passe les contacts un par un et range-les en un clic">▶ Mode tri${nt?` (${nt} à trier)`:""}</button></div>`;if(UI.planOpen)h+=planHtml()}
   if(!S.contacts.length)return h+loadingNote()+(mode==="loading"?"":emptyBox("Aucun contact pour l'instant","Artistes repérés, acheteurs, partenaires, journalistes : chaque fiche garde l'historique et la prochaine action.",`<button class="btn p" data-a="new" data-t="contact">Ajouter un contact</button>`));
   const fol=c=>{const n=Number(c.followers);return c.followers!==""&&c.followers!=null&&!isNaN(n)?(n>=10000?(Math.round(n/100)/10).toLocaleString("fr-FR")+" k":n.toLocaleString("fr-FR")):""};
   const nx=c=>c.nextDate?`<span class="${c.nextDate<t?"late":c.nextDate===t?"late":""}">${esc(fD(c.nextDate))}</span> · ${esc(cut(c.nextText||"relancer",40))}`:`<span class="muted">Pas de prochaine action</span>`;
@@ -813,6 +843,9 @@ document.addEventListener("click",async e=>{
   if(a==="crm-sort"){UI.crmSort=UI.crmSort==="abonnes"?"nom":"abonnes";render();return}
   if(a==="map-go"){const card=document.querySelector(`[data-agcard="${el.dataset.ag}"]`);if(card){card.scrollIntoView({behavior:"smooth",block:"center"});card.classList.add("flash");setTimeout(()=>card.classList.remove("flash"),1200);const i=card.querySelector(".mission input");if(i)setTimeout(()=>i.focus({preventScroll:true}),400)}return}
   if(a==="copy-url"){const u=el.dataset.u;const done=()=>toast("Lien copié");const fb=()=>{const t=document.createElement("textarea");t.value=u;document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}t.remove();ok?done():prompt("Copie ce lien :",u)};try{navigator.clipboard.writeText(u).then(done,fb)}catch(e){fb()}return}
+  if(a==="plan-open"){UI.planOpen=!UI.planOpen;render();return}
+  if(a==="plan-close"){UI.planOpen=false;render();return}
+  if(a==="plan-apply"){planApply();return}
   if(a==="crm-pref"){UI.crmPref=el.dataset.k;render();return}
   if(a==="tri-start"){triStart();return}
   if(a==="tri-close"){TRI=null;drawTri();render();return}
@@ -865,7 +898,7 @@ document.addEventListener("input",e=>{
   if(t.id==="crm-q"){clearTimeout(qT);qT=setTimeout(()=>{UI.crmQ=t.value;render()},200);return}
   if(SH&&(t.dataset.f==="caption"||t.dataset.f==="tags")){syncSheet();const D=SH.D,n=NETS[D.net]||NETS.instagram,cl=(D.caption||"").length,tg=(D.tags||"").match(/#[\p{L}\p{N}_]+/gu)||[];const c1=$("#cap-cnt"),c2=$("#tag-cnt");if(c1){c1.textContent=cl+(n.max?" / "+n.max:"")+" caractères";c1.classList.toggle("over",!!n.max&&cl>n.max)}if(c2){c2.textContent=tg.length+" hashtags"+(D.net==="instagram"?" / 30":"");c2.classList.toggle("over",D.net==="instagram"&&tg.length>30)}}
 });
-document.addEventListener("change",e=>{if(e.target.id==="crm-cat"){UI.crmCat=e.target.value;render();return}if(SH&&e.target.dataset.f==="net"){syncSheet();drawSheet()}});
+document.addEventListener("change",e=>{if(e.target.id==="crm-cat"){UI.crmCat=e.target.value;render();return}if(e.target.id==="plan-start"){UI.planStart=e.target.value;render();return}if(e.target.id==="plan-per"){UI.planPer=e.target.value;render();return}if(SH&&e.target.dataset.f==="net"){syncSheet();drawSheet()}});
 function route(){const h=location.hash.slice(1);UI.route=VIEWS[h]?h:"aujourdhui";render();window.scrollTo(0,0)}
 window.addEventListener("hashchange",route);
 
